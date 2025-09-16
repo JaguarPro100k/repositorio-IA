@@ -1,0 +1,321 @@
+{
+  "name": "Volta atendimento",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -128,
+        80
+      ],
+      "id": "612954f4-1400-43a4-8848-75c985bc81d0",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1_4a3gOD9Wxcm4KTOLnrZnWkxQxvPuiymZGqt3FfF6Ng",
+          "mode": "list",
+          "cachedResultName": "trava IA - Atendimento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_4a3gOD9Wxcm4KTOLnrZnWkxQxvPuiymZGqt3FfF6Ng/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Folha1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_4a3gOD9Wxcm4KTOLnrZnWkxQxvPuiymZGqt3FfF6Ng/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "travar IA?",
+              "lookupValue": "sim"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        112,
+        80
+      ],
+      "id": "8f697ae7-acb8-4dcf-8299-f29e6854b9c8",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "evU6GT4zcvwuQTZX",
+          "name": "Google Sheets Leandro Xcar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e7b75cdf-733b-46e3-856f-371be33a9434",
+              "leftValue": "={{ $('Code').item.json.formattedISO }}",
+              "rightValue": "={{ $now.minus(30, 'minutes') }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "before"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        80
+      ],
+      "id": "6e9595be-0acb-4577-b81d-7dfd1e968aaa",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "formatDate",
+        "date": "={{ $json.formattedISO }}",
+        "format": "custom",
+        "customFormat": "dd/MM/yyyy, HH:mm:ss",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTime",
+      "typeVersion": 2,
+      "position": [
+        608,
+        80
+      ],
+      "id": "72d52128-2717-4bf4-b57e-ea566e0428b1",
+      "name": "Date & Time"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1_4a3gOD9Wxcm4KTOLnrZnWkxQxvPuiymZGqt3FfF6Ng",
+          "mode": "list",
+          "cachedResultName": "trava IA - Atendimento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_4a3gOD9Wxcm4KTOLnrZnWkxQxvPuiymZGqt3FfF6Ng/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Folha1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_4a3gOD9Wxcm4KTOLnrZnWkxQxvPuiymZGqt3FfF6Ng/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "telefone": "={{ $('Google Sheets').item.json.telefone }}",
+            "travar IA?": "não"
+          },
+          "matchingColumns": [
+            "telefone"
+          ],
+          "schema": [
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "telefone",
+              "displayName": "telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "travar IA?",
+              "displayName": "travar IA?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Ultimo envio",
+              "displayName": "Ultimo envio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1344,
+        32
+      ],
+      "id": "38f64c66-a090-4d7e-9ba9-4f36125eb925",
+      "name": "Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "evU6GT4zcvwuQTZX",
+          "name": "Google Sheets Leandro Xcar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1104,
+        0
+      ],
+      "id": "a5d7b5d4-8eeb-4f1b-a0d3-c64a2792e5f2",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "jsCode": "const dataOriginal = $json[\"Ultimo envio\"];  // '26/05/2025, 12:09:48'\n\nconst partes = dataOriginal.split(\", \");\nconst [dia, mes, ano] = partes[0].split(\"/\");\nconst hora = partes[1];\n\nconst dataISO = `${ano}-${mes}-${dia}T${hora}`;\n\nreturn [\n  {\n    json: {\n      formattedISO: dataISO\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        352,
+        80
+      ],
+      "id": "afd4b848-4d0b-4997-9171-864a97fe1ac4",
+      "name": "Code"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Google Sheets1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Date & Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ba5a897e-13a7-4ab8-b79a-d93ac999225e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "98a7f76cbff973591af08e09b5be2fed14b55b37d878782c0638229a94477203"
+  },
+  "id": "NhbOIoUb7C1fG3OW",
+  "tags": []
+}

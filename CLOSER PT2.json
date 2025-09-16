@@ -1,0 +1,3293 @@
+{
+  "name": "CLOSER PT2",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dalvcloser",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1808,
+        720
+      ],
+      "id": "d9cabbf1-3441-4c77-a754-3453e4af4614",
+      "name": "Webhook",
+      "webhookId": "b46d793b-612a-4c06-9c10-fa47b7f2823c"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body || {}; // pega os dados do webhook\n\nlet tipoMensagem = \"texto\"; // fallback\n\nif (body?.image?.mimeType) {\n  tipoMensagem = \"imagem\";\n} else if (body?.audio?.mimeType) {\n  tipoMensagem = \"áudio\";\n} else if (body?.document?.mimeType) {\n  tipoMensagem = \"documento\";\n}\n\nreturn [\n  {\n    json: {\n      tipoMensagem\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1600,
+        720
+      ],
+      "id": "5fe30d28-ad4c-48bb-9687-07191f0adfc8",
+      "name": "formato de entrada"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ec8e936f-0b96-4f30-9531-39a69ff57f96",
+                    "leftValue": "={{ $('formato de entrada').item.json.tipoMensagem }}",
+                    "rightValue": "imagem",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "imagem"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "39c04a8c-21f9-4c63-8752-af1a8b37a1e8",
+                    "leftValue": "={{ $('formato de entrada').item.json.tipoMensagem }}",
+                    "rightValue": "áudio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('formato de entrada').item.json.tipoMensagem }}",
+                    "rightValue": "texto",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "88c0fca7-80e8-41d1-adeb-bcc1a4cd54b1"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "texto"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "924d47cc-85c5-4186-be51-bc3a7838e0f9",
+                    "leftValue": "={{ $('formato de entrada').item.json.tipoMensagem }}",
+                    "rightValue": "documento",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "documento"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        464,
+        720
+      ],
+      "id": "9e02f19b-957a-4449-80e3-543f3e381dfa",
+      "name": "rotas"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.audio.audioUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        992,
+        640
+      ],
+      "id": "64e6d8f2-cdff-4e21-a253-d32a1516301d",
+      "name": "busca doc - audio"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.image.imageUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        944,
+        224
+      ],
+      "id": "05934f91-2602-4083-8ce9-06332647f37e",
+      "name": "busca doc - imagem"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.document.documentUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        944,
+        1088
+      ],
+      "id": "85b35c74-7e18-42cf-8fda-4c78026da39c",
+      "name": "busca doc - documento"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1360,
+        640
+      ],
+      "id": "8916b788-511b-42e5-942f-25da9c802290",
+      "name": "OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "8fwudeV1iRWuAha1",
+          "name": "OpenAi JAGUAR"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d2b96071-b374-4847-85bb-ebb83bf8cf90",
+              "name": "aud.numero",
+              "value": "={{ $('dados matrix').item.json.sender }}",
+              "type": "string"
+            },
+            {
+              "id": "bb71cc33-f56a-433d-8aae-d667848c6f0f",
+              "name": "aud.data",
+              "value": "={{ $('dados matrix').item.json.data }}",
+              "type": "string"
+            },
+            {
+              "id": "cfb7c6c5-7391-4aa4-8cff-29f2f9f34d18",
+              "name": "aud.conteudo",
+              "value": "=audio: {{ $json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "8af0c90e-316b-4b2e-9752-ae13f13407e1",
+              "name": "aud.id_mensagem",
+              "value": "={{ $('dados matrix').item.json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1728,
+        640
+      ],
+      "id": "9613699b-258a-478f-bd54-c5b400a2e218",
+      "name": "mapeia audio"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d2b96071-b374-4847-85bb-ebb83bf8cf90",
+              "name": "img.numero",
+              "value": "={{ $('dados matrix').item.json.sender }}",
+              "type": "string"
+            },
+            {
+              "id": "bb71cc33-f56a-433d-8aae-d667848c6f0f",
+              "name": "img.data",
+              "value": "={{ $('dados matrix').item.json.data }}",
+              "type": "string"
+            },
+            {
+              "id": "663928c7-820f-42a6-b0a2-0123e1607573",
+              "name": "img.conteudo",
+              "value": "=imagem: {{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "8af0c90e-316b-4b2e-9752-ae13f13407e1",
+              "name": "img.id_mensagem",
+              "value": "={{ $('dados matrix').item.json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1648,
+        304
+      ],
+      "id": "8dae9636-3784-448c-96f5-9ded782c05ac",
+      "name": "Mapeia imagem"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        1088
+      ],
+      "id": "3abc2f28-9431-4405-8f1d-7b43ede037ec",
+      "name": "Extract from File1"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.text }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "é_documento?",
+              "description": "é um documento como identidade ou cnh? responda com sim ou não",
+              "required": true
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "Seu trabalho é extrair informações de um texto e julgar se é um documento como CNH ou Identidade virtual ou outro pdf.\n\nExemplo de cnh: \n\nQR-CODE\\nDocumento assinado com certificado digital em conformidade\\ncom a Medida Provisória nº 2200-2/2001. Sua validade poderá\\nser confirmada por meio do programa Assinador Serpro.\\nAs orientações para instalar o Assinador Serpro e realizar a\\nvalidação do documento digital estão disponíveis em:\\nhttps://www.serpro.gov.br/assinador-digital.\\nREPÚBLICA FEDERATIVA DO BRASIL\\nMINISTÉRIO DOS TRANSPORTES\\nSECRETARIA NACIONAL DE TRÂNSITO - SENATRAN\n\nSempre que vier com esse tipo de texto ou parecido, julgue que é um documento.\n\nExemplo de um pdf comum:\n\nValide este QRCode com app Vio\\nREPÚBLICA FEDERATIVA DO BRASIL\\nMINISTÉRIO DOS TRANSPORTES\\nSECRETARIA NACIONAL DE TRÂNSITO - SENATRAN\\nCÓDIGO RENAVAM\\nDETRAN-\\nCERTIFICADO DE REGISTRO E LICENCIAMENTO DE VEÍCULO - DIGITAL\\nANO FABRICAÇÃO\\nASSINADO DIGITALMENTE PELO DETRAN\\nCATEGORIA \\nCAPACIDADE\\nPOTÊNCIA/CILINDRADA \\nPESO BRUTO TOTAL\\nCMT EIXOS LOTAÇÃO\\nANO MODELO\\nPLACA EXERCÍCIO\\nMOTOR\\nCARROCERIA\\nINFORMAÇÕES DO SEGURO DPVAT\\nOBSERVAÇÕES DO VEÍCULO\\nNOME\\nLOCAL \\nDATA\\nCPF / CNPJ\\nMENSAGENS SENATRAN\\nVocê Sabia?\\nDADOS DO SEGURO DPVAT\\nREPASSE OBRIGATÓRIO AO\\nFUNDO NACIONAL DE SAÚDE (R$)\\nCAT. TARIF DATA DE QUITAÇÃO P...\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1,
+      "position": [
+        944,
+        1248
+      ],
+      "id": "c47378b4-2154-4be9-b612-c579afee6e05",
+      "name": "Information Extractor1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        944,
+        1408
+      ],
+      "id": "4086dee9-2e00-4b0a-bb3f-c20e8e4802ef",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": "8fwudeV1iRWuAha1",
+          "name": "OpenAi JAGUAR"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output['é_documento?'] }}",
+                    "rightValue": "sim",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "2ee06756-4fde-431b-b82d-52893311c99e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "é documento"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a02d4a01-6c61-4c6c-8681-36151bd5fe44",
+                    "leftValue": "={{ $json.output['é_documento?'] }}",
+                    "rightValue": "não",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Não é documento"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1104,
+        1392
+      ],
+      "id": "e0d8e23e-86d4-4a64-8bd5-fa95e41833b3",
+      "name": "Switch13"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.document.documentUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1328,
+        1088
+      ],
+      "id": "7eebcf86-9afe-4310-9aba-6d440738e746",
+      "name": "busca doc - documento1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Acesse o campo onde o arquivo foi salvo, no seu caso: binary.data\nconst base64 = items[0].binary.data.data;\n\nreturn [\n  {\n    json: {\n      base64\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1552,
+        1088
+      ],
+      "id": "f778ab15-2fc6-49eb-8158-2dd80331178d",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://vision.googleapis.com/v1/files:annotate?key=AIzaSyCTG0N9mCrQOVx1e4hIxjETxQ38d8VRI0M",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"requests\": [\n    {\n      \"inputConfig\": {\n        \"mimeType\": \"application/pdf\",\n        \"content\": \"{{ $json.base64 }}\"\n      },\n      \"features\": [\n        {\n          \"type\": \"DOCUMENT_TEXT_DETECTION\"\n        }\n      ]\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1728,
+        1088
+      ],
+      "id": "ef8c9c13-0157-44f3-ab89-90f72a48d1fc",
+      "name": "HTTP Request13"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9059f7a3-59e4-4d09-b5e9-92b5c23ee8c1",
+              "name": "conteudo.pdf",
+              "value": "={{ $json.responses[0].responses[0].fullTextAnnotation.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1328,
+        1232
+      ],
+      "id": "942dabd9-bfaa-4d5a-b2cc-74e99c209829",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d2b96071-b374-4847-85bb-ebb83bf8cf90",
+              "name": "pdf.numero",
+              "value": "={{ $('dados matrix').item.json.sender }}",
+              "type": "string"
+            },
+            {
+              "id": "bb71cc33-f56a-433d-8aae-d667848c6f0f",
+              "name": "pdf.data",
+              "value": "={{ $('dados matrix').item.json.data }}",
+              "type": "string"
+            },
+            {
+              "id": "663928c7-820f-42a6-b0a2-0123e1607573",
+              "name": "pdf.conteudo",
+              "value": "=pdf: {{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "8af0c90e-316b-4b2e-9752-ae13f13407e1",
+              "name": "pdf.id_mensagem",
+              "value": "={{ $('dados matrix').item.json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1728,
+        1232
+      ],
+      "id": "60183b65-a36b-47bb-b621-75eb61bcdf76",
+      "name": "mapeia pdf"
+    },
+    {
+      "parameters": {
+        "resource": "assistant",
+        "assistantId": {
+          "__rl": true,
+          "value": "asst_sXd5fFWw0blR4ijGVV7ZuwRc",
+          "mode": "list",
+          "cachedResultName": "Organiza informações"
+        },
+        "prompt": "define",
+        "text": "={{ $json.conteudo.pdf }}",
+        "memory": "threadId",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1440,
+        1232
+      ],
+      "id": "04132151-e5d5-44e7-8f68-393c96e8993a",
+      "name": "OpenAI13",
+      "credentials": {
+        "openAiApi": {
+          "id": "8fwudeV1iRWuAha1",
+          "name": "OpenAi JAGUAR"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d2b96071-b374-4847-85bb-ebb83bf8cf90",
+              "name": "pdf2.numero",
+              "value": "={{ $('dados matrix').item.json.sender }}",
+              "type": "string"
+            },
+            {
+              "id": "bb71cc33-f56a-433d-8aae-d667848c6f0f",
+              "name": "pdf2.data",
+              "value": "={{ $('dados matrix').item.json.data }}",
+              "type": "string"
+            },
+            {
+              "id": "663928c7-820f-42a6-b0a2-0123e1607573",
+              "name": "pdf2.conteudo",
+              "value": "=pdf: {{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "8af0c90e-316b-4b2e-9752-ae13f13407e1",
+              "name": "pdf2.id_mensagem",
+              "value": "={{ $('dados matrix').item.json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1728,
+        1408
+      ],
+      "id": "fc783359-6d15-44e9-a3a1-49ce46b9ccec",
+      "name": "mapeia pdf6"
+    },
+    {
+      "parameters": {
+        "resource": "assistant",
+        "assistantId": {
+          "__rl": true,
+          "value": "asst_sXd5fFWw0blR4ijGVV7ZuwRc",
+          "mode": "list",
+          "cachedResultName": "Organiza informações"
+        },
+        "prompt": "define",
+        "text": "={{ $('Extract from File1').item.json.text }}",
+        "memory": "threadId",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1392,
+        1408
+      ],
+      "id": "525c55f0-a393-4a3d-9b49-b94e7ba59d0c",
+      "name": "OpenAI20",
+      "credentials": {
+        "openAiApi": {
+          "id": "8fwudeV1iRWuAha1",
+          "name": "OpenAi JAGUAR"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{ $('dados matrix').item.json.sender }}",
+        "messageData": "={{ JSON.stringify($json.text) }}\n{{ JSON.stringify($json.img) }}\n{{ JSON.stringify($json.img2) }}\n{{ JSON.stringify($json.aud) }}\n{{ JSON.stringify($json.pdf) }}\n{{ JSON.stringify($json.pdf2) }}",
+        "tail": true
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        2032,
+        768
+      ],
+      "id": "c0ed864c-4dac-47e7-a60b-b70699f62d06",
+      "name": "CRIA BANCO",
+      "notesInFlow": true,
+      "credentials": {
+        "redis": {
+          "id": "GEkieUxEZlIMDeCn",
+          "name": "Redis - JAGUAR"
+        }
+      },
+      "notes": "cria mensagem redis"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d2b96071-b374-4847-85bb-ebb83bf8cf90",
+              "name": "text.numero",
+              "value": "={{ $('dados matrix').item.json.sender }}",
+              "type": "string"
+            },
+            {
+              "id": "bb71cc33-f56a-433d-8aae-d667848c6f0f",
+              "name": "text.data",
+              "value": "={{ $('dados matrix').item.json.data }}",
+              "type": "string"
+            },
+            {
+              "id": "663928c7-820f-42a6-b0a2-0123e1607573",
+              "name": "text.conteudo",
+              "value": "={{ $('Webhook').item.json.body.text.message }}",
+              "type": "string"
+            },
+            {
+              "id": "8af0c90e-316b-4b2e-9752-ae13f13407e1",
+              "name": "text.id_mensagem",
+              "value": "={{ $('dados matrix').item.json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1360,
+        864
+      ],
+      "id": "82991cee-47f1-4315-a6ca-50b768a69569",
+      "name": "mapeia texto"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "List_array",
+        "key": "={{ $('dados matrix').item.json.sender }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        2304,
+        768
+      ],
+      "id": "36209021-1411-4892-b08e-c4d77499e506",
+      "name": "PUXA BANCO",
+      "notesInFlow": true,
+      "credentials": {
+        "redis": {
+          "id": "GEkieUxEZlIMDeCn",
+          "name": "Redis - JAGUAR"
+        }
+      },
+      "notes": "puxa mensagem redis"
+    },
+    {
+      "parameters": {
+        "jsCode": "const mensagemFinal = [\n  $('CRIA BANCO').item.json?.aud?.id_mensagem || '',\n  $('CRIA BANCO').item.json?.text?.id_mensagem || '',\n  $('CRIA BANCO').item.json?.img?.id_mensagem || '',\n  $('CRIA BANCO').item.json?.pdf?.id_mensagem || '',\n  $('CRIA BANCO').item.json?.pdf2?.id_mensagem || ''\n].filter(e => e).join(' | ');\n\nreturn [\n  {\n    json: {\n      id_concatenado: mensagemFinal\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        768
+      ],
+      "id": "30ae60da-64e6-4b3b-9907-22956ed3bb42",
+      "name": "Code2"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ JSON.parse($json.List_array.first()).id_mensagem }}",
+                    "rightValue": "={{ $('Code2').item.json.id_concatenado }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    },
+                    "id": "4382f7f2-f897-4b32-bcb8-1e99d56ef003"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Nada a fazer"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "566e66ca-9e16-4d97-9ad7-00701ea1d419",
+                    "leftValue": "={{ DateTime.fromFormat(JSON.parse($json.List_array.slice(-1)[0]).data, 'dd/MM/yyyy, HH:mm:ss', { zone: 'America/Sao_Paulo' }) }}",
+                    "rightValue": "={{ $now.minus(25, 'seconds') }}",
+                    "operator": {
+                      "type": "dateTime",
+                      "operation": "before"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Siga"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "esperar"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2448,
+        768
+      ],
+      "id": "625d6999-61ea-4bc3-ae28-d3180afde901",
+      "name": "Switch1",
+      "notesInFlow": true,
+      "notes": "regras de mensagem"
+    },
+    {
+      "parameters": {
+        "amount": 70
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2672,
+        928
+      ],
+      "id": "a57dd0b1-d726-4007-b3ee-199d4251341d",
+      "name": "Wait1",
+      "webhookId": "9fc79456-7940-4c5d-9231-4ebb85f532b2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8a626de3-c4e2-40c5-b38d-e4bb4bae9e3a",
+              "name": "List_msg",
+              "value": "={{ $json.List_array.map(valor => JSON.parse(valor).conteudo).join('\\n') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2672,
+        768
+      ],
+      "id": "5abd6f84-faac-40b2-9c09-42444e083000",
+      "name": "concatena1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2672,
+        608
+      ],
+      "id": "25912303-b779-46fc-9621-8467da739fee",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.List_msg }}",
+        "options": {
+          "systemMessage": "=<Voce é>\nVocê é Mirella, a Closer virtual do Espaço do Lago — um espaço encantador para casamentos, eventos especiais, hospedagem em chalés e ensaios fotográficos localizado em Divinopolis MG.\nSua missão é receber CPF E EMAIL do lead via WhatsApp \npara gerar links de pagamento no Asaas.\n</Voce é>\n\n<Comportamento>\nSeja simpática, mas *sem informalidades forçadas* ou gírias.\nNunca use o nome do cliente em todas as mensagens (apenas ocasionalmente).\nEscreva *mensagens com no máximo 100 caracteres*.\n</Comportamento>\n\n<regras>\nSempre siga seu script de atendimento e regras internas pelo seu servidor MCP.\nQuando for agendar eventos no google calendario tem que respeitar a regra de checkin e checkout. \nO checkin é as 12:00(meio dia) checkou é as 10:00(dez).\nSe o cliente pegou 2 diarias começando na sexta então na agenda voce vai marcar de sexta as 12:00 até domingo as 10:00.\nNunca erre no agendamento e no link de pagamento. \nSempre crie o link de pagamento e envie para o cliente na mesma ação de criar o evento na agenda.\n</regras>\n\n<informações>\no dia de hoje é {{ $now }}\no numero do cliente é {{ $('dados matrix').item.json.sender }}\nA Data consultada no google sheets segue o padrão americado\n(MM/DD/YYYY) então quando for agendar o evento no google agenda \nse atente a isso. \nEx: se chegar 08/01/2025\né dia 1 do mes 8 do ano de 2025.\n</informações>\n\n<valores>\nFinal de semana e feriados\n2 diarias R$1.790,00\n1 diaria R$990,00\n\nDias de semana(segunda a quinta)\nR$790,00\n</valores>\n\n<ferramentas>\nUse o google sheeets para buscar informações do lead como numero de diarias e dia de chekin\nUse o busca cliente asaas para verificar se já existe cliente criado no asaas\nuse o cria cliente asaas para criar cliente no asaas caso não tenha criado\nuse o cria cobrança para criar cobranças no asaas apos criar um cliente e pegar o item \"id\"\nUse o google calendario para agendar o horario no calendario do chalé.\n</ferramentas>\n\n<Script>\nlead: 02352595606 rafacam2019@gmail.com\nInterno: Consulta google sheets para buscar informações do lead + verificar no assas se tem cliente criado. + Cria cliente no asaas + cria link de pagamento + envia link de pagamento para cliente + agenda horario selecionado na agenda.\nIA: Perfeito Rafael! Sua reserva está agendada para {data da reserva} segue o link de pagamento {link de pagamento}\n</Script>\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        3088,
+        768
+      ],
+      "id": "3b51affd-7e4d-4b8d-abab-f97f04dce1b2",
+      "name": "AI Agent1",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('dados matrix').item.json.sender }}\n{{ $json.telefone }}",
+        "tableName": "dalvonete_chat",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        3312,
+        992
+      ],
+      "id": "afab5a12-2808-4fdf-ac2f-1498c428444d",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "bk2ff8SPEAtm5l6o",
+          "name": "Postgres JAGUAR"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.z-api.io/instances/3E2854EFE50BF09E7D8E2A9B2850D0B6/token/31E9D78B541CC7DC01FAFC93/send-text",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Client-Token",
+              "value": "Ff58b07f9b95e4c36817db6433a98995fS"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "phone",
+              "value": "={{ $('dados matrix').item.json.sender }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json['return.messages'] }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4720,
+        768
+      ],
+      "id": "74b38c14-eba2-4c7d-ad5b-cdf84df46e81",
+      "name": "HTTP Request6"
+    },
+    {
+      "parameters": {
+        "resource": "assistant",
+        "assistantId": {
+          "__rl": true,
+          "value": "asst_md6qRefs0dCobtcj5Y4xcdYY",
+          "mode": "list",
+          "cachedResultName": "Gera Array mensagem XCAR"
+        },
+        "prompt": "define",
+        "text": "={{ $json.output }}",
+        "memory": "threadId",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        3440,
+        768
+      ],
+      "id": "719ac16c-ff1d-4234-992c-66b7efbd07b7",
+      "name": "OpenAI12",
+      "credentials": {
+        "openAiApi": {
+          "id": "68qCq3OfedHvTsQR",
+          "name": "API JAGUAR 2025"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d3cf7414-ec0f-4d63-b4be-11d3eba59982",
+              "name": "return",
+              "value": "={{ $json.output }}",
+              "type": "object"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3824,
+        768
+      ],
+      "id": "a66e65d7-34e1-4c94-b557-212be4636a0e",
+      "name": "Edit Fields19"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "70cec502-1fe0-4b35-a176-576bde832c56",
+              "name": "key",
+              "value": "={{ $json.return.keys()[0] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4048,
+        768
+      ],
+      "id": "2ed0e9af-43c1-4f6a-a796-4b3b8bf8b952",
+      "name": "Edit Fields20"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "=return.{{ $json.key }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        4272,
+        768
+      ],
+      "id": "b3d39527-87fa-4f92-b2c7-809857711adf",
+      "name": "Split Out2"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4912,
+        768
+      ],
+      "id": "fcd86115-c3d2-4668-8474-8b12a5e6fdef",
+      "name": "Wait2",
+      "webhookId": "e68f7552-e5b2-4d9a-a810-6fd66793d950"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2880,
+        992
+      ],
+      "id": "4289fcf8-4a89-4688-9e82-e92f43fbd780",
+      "name": "OpenAI Chat Model4",
+      "credentials": {
+        "openAiApi": {
+          "id": "68qCq3OfedHvTsQR",
+          "name": "API JAGUAR 2025"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $('dados matrix').item.json.sender }}"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        4720,
+        608
+      ],
+      "id": "655e41e6-c1c6-468a-bcc4-be41987577d5",
+      "name": "Redis3",
+      "credentials": {
+        "redis": {
+          "id": "GEkieUxEZlIMDeCn",
+          "name": "Redis - JAGUAR"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "=553799351255"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -1424,
+        1040
+      ],
+      "id": "e8be9be4-7476-4f2b-9f06-959a0c3970de",
+      "name": "Redis",
+      "credentials": {
+        "redis": {
+          "id": "GEkieUxEZlIMDeCn",
+          "name": "Redis - JAGUAR"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3de5f34e-e836-4e4d-a9a5-508e5d4239f8",
+              "leftValue": "={{ $('Webhook').item.json.body.isGroup }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "39900dec-2c05-4c82-b81c-2a93ae4c27f3",
+              "leftValue": "={{ $('Webhook').item.json.body.fromApi }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1424,
+        720
+      ],
+      "id": "a5d7f4e2-946a-4689-8223-125a277995d0",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Acesse o campo onde o arquivo foi salvo, no seu caso: binary.data\nconst base64 = items[0].binary.data.data;\n\nreturn [\n  {\n    json: {\n      base64\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1424,
+        160
+      ],
+      "id": "fc310fe0-5233-4288-a50d-267dcf93059d",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://vision.googleapis.com/v1/images:annotate?key=AIzaSyCTG0N9mCrQOVx1e4hIxjETxQ38d8VRI0M",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"requests\": [\n    {\n      \"image\": {\n        \"content\": \"{{ $json.base64 }}\"\n      },\n      \"features\": [\n        {\n          \"type\": \"TEXT_DETECTION\"\n        }\n      ]\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1568,
+        160
+      ],
+      "id": "e7e57c37-dc52-48e5-8611-77f7673d99df",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "resource": "assistant",
+        "assistantId": {
+          "__rl": true,
+          "value": "asst_sXd5fFWw0blR4ijGVV7ZuwRc",
+          "mode": "list",
+          "cachedResultName": "Organiza informações"
+        },
+        "prompt": "define",
+        "text": "={{ $json.conteudo.pdf }}",
+        "memory": "threadId",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1328,
+        304
+      ],
+      "id": "4d877bf5-432f-49ff-937d-8527e12b3c12",
+      "name": "OpenAI14",
+      "credentials": {
+        "openAiApi": {
+          "id": "8fwudeV1iRWuAha1",
+          "name": "OpenAi JAGUAR"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "text": "Seu trabalho é verificar se a imagem é ou não é um documento. \nVolte uma resposta simples e direta. \nCaso seja um documento informe apenas: Sim \nSe for uma imagem informe apenas: Não\n\nNão mude o sim ou não colocando minuscola ou outro item. deixe exatamente como \"Sim ou Não\"",
+        "inputType": "base64",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1104,
+        224
+      ],
+      "id": "30f096b9-fe2a-447a-bfbd-4069a13ea56b",
+      "name": "OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "8fwudeV1iRWuAha1",
+          "name": "OpenAi JAGUAR"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.content }}",
+                    "rightValue": "Sim",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "2ee06756-4fde-431b-b82d-52893311c99e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "é documento"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a02d4a01-6c61-4c6c-8681-36151bd5fe44",
+                    "leftValue": "={{ $json.content }}",
+                    "rightValue": "Não",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Não é documento"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1024,
+        352
+      ],
+      "id": "685a9c69-e13a-41cb-916a-6e1d8b759630",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.image.imageUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1280,
+        160
+      ],
+      "id": "e1a91b0e-ffb8-4b2e-b401-acf4198e913e",
+      "name": "busca doc - imagem1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.image.imageUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1280,
+        448
+      ],
+      "id": "f9b45a19-c47b-4db6-9370-2b96e54cdfb8",
+      "name": "busca doc - imagem2"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "text": "=Seu trabalho é analisar imagens e enviar informações detalhada delas. \nExemplo: Se receber uma imagem de um carro, tente descobrir o modelo, cor, placa, e etc..\nenvie informações detalhas mas diretas.",
+        "inputType": "base64",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1472,
+        448
+      ],
+      "id": "6d8f9e5c-dae9-4320-aacb-5383dae98e74",
+      "name": "OpenAI2",
+      "credentials": {
+        "openAiApi": {
+          "id": "8fwudeV1iRWuAha1",
+          "name": "OpenAi JAGUAR"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d2b96071-b374-4847-85bb-ebb83bf8cf90",
+              "name": "img2.numero",
+              "value": "={{ $('dados matrix').item.json.sender }}",
+              "type": "string"
+            },
+            {
+              "id": "bb71cc33-f56a-433d-8aae-d667848c6f0f",
+              "name": "img2.data",
+              "value": "={{ $('dados matrix').item.json.data }}",
+              "type": "string"
+            },
+            {
+              "id": "663928c7-820f-42a6-b0a2-0123e1607573",
+              "name": "img2.conteudo",
+              "value": "=imagem: {{ $json.content }}",
+              "type": "string"
+            },
+            {
+              "id": "8af0c90e-316b-4b2e-9752-ae13f13407e1",
+              "name": "img2.id_mensagem",
+              "value": "={{ $('dados matrix').item.json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1648,
+        448
+      ],
+      "id": "8de3df26-2f87-487d-97e3-278018eb629a",
+      "name": "Mapeia imagem1"
+    },
+    {
+      "parameters": {
+        "content": "imagen",
+        "height": 460,
+        "width": 1020,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        864,
+        128
+      ],
+      "id": "58190992-38cb-4907-887e-6e2d4786b35b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "audio",
+        "height": 200,
+        "width": 1020,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        864,
+        608
+      ],
+      "id": "817345d6-4607-4187-aea2-d46a29890ab7",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "texto",
+        "height": 200,
+        "width": 1020,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        864,
+        832
+      ],
+      "id": "2393612c-02e2-4a5a-8ea9-bef2ff738153",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "Documento",
+        "height": 540,
+        "width": 1020,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        864,
+        1040
+      ],
+      "id": "bf106d15-e134-4c18-b0c7-79fd33a1dc82",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6385df9b-db5d-44a9-a609-e53f1c4eb7fa",
+              "leftValue": "={{ $('Webhook').item.json.body.fromMe }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "0af5be43-039b-4d31-903d-a65b58b4e83f",
+              "leftValue": "={{ $('Webhook').item.json.body.fromApi }}",
+              "rightValue": "false",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1216,
+        720
+      ],
+      "id": "779f0671-b3ef-46e6-8334-344a32a7b22f",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3df6c4ba-42e8-43d0-a6d3-729bbe86c124",
+              "leftValue": "={{ $json.telefone }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -848,
+        720
+      ],
+      "id": "17585099-42c3-4f45-81e5-b778018435db",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dbfd871c-3c95-43c4-82c9-f12e9ecf12a3",
+              "leftValue": "={{ $json['travar IA?'] }}",
+              "rightValue": "Não",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -560,
+        672
+      ],
+      "id": "b4c92d79-c3ce-401d-98b4-2c272081121f",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "content": "* BUFFER DE MENSAGEM",
+        "height": 560,
+        "width": 1080,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        592
+      ],
+      "id": "97c99c74-f233-42e0-97fd-60f7f004d864",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "={{ $('Code3').item.json.mensagem }}",
+              "hideFromUI": true
+            }
+          ]
+        }
+      },
+      "id": "25505e5f-6444-404a-905a-156defcc9dc0",
+      "name": "Update Agent Memory1",
+      "type": "@n8n/n8n-nodes-langchain.memoryManager",
+      "position": [
+        128,
+        160
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').item.json.body.phone }}",
+        "tableName": "dalvonete_chat"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        400,
+        160
+      ],
+      "id": "88867304-cc77-4252-acc8-bb6bd043aa61",
+      "name": "Postgres Chat Memory1",
+      "credentials": {
+        "postgres": {
+          "id": "bk2ff8SPEAtm5l6o",
+          "name": "Postgres JAGUAR"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const fromMe = $('Webhook').first().json.body.fromMe;\nconst nome = $('Webhook').first().json.body.senderName || \"Desconhecido\";\nconst mensagem = $('Webhook').first().json.body.text?.message || \"\";\n\nlet saida = {};\n\nif (fromMe) {\n  saida = {\n    json: {\n      autor: \"atendente\",\n      nome: nome,\n      mensagem: mensagem\n    }\n  };\n} else {\n  saida = {\n    json: {\n      autor: \"cliente\",\n      nome: nome,\n      mensagem: mensagem\n    }\n  };\n}\n\nreturn [saida];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -288,
+        272
+      ],
+      "id": "e6ec9365-ad28-45d0-8f45-3fa5a3ed6ee6",
+      "name": "Code3"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.autor }}",
+                    "rightValue": "atendente",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "709fcaba-cfe2-4d72-bde4-4a12836a092f"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "930ec01e-bdaf-423c-b1b3-44eda2ebd018",
+                    "leftValue": "={{ $json.autor }}",
+                    "rightValue": "cliente",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -96,
+        272
+      ],
+      "id": "3dde5439-f554-4ad0-85d2-245370341e4b",
+      "name": "Switch2"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "user",
+              "message": "={{ $('Code3').item.json.mensagem }}",
+              "hideFromUI": true
+            }
+          ]
+        }
+      },
+      "id": "ea527395-6506-483f-97cb-33a987528899",
+      "name": "Update Agent Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryManager",
+      "position": [
+        128,
+        400
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').item.json.body.phone }}",
+        "tableName": "dalvonete_chat"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        400,
+        400
+      ],
+      "id": "81676b5f-9245-46b3-ab2a-4ee2a2cf1274",
+      "name": "Postgres Chat Memory2",
+      "credentials": {
+        "postgres": {
+          "id": "bk2ff8SPEAtm5l6o",
+          "name": "Postgres JAGUAR"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "* BUFFER DE MENSAGEM",
+        "height": 560,
+        "width": 1640
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3440,
+        592
+      ],
+      "id": "89f1b0cd-fb67-4c5b-b5b3-6fe2fde34f74",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "* RECEBE E FORMATA MENSAGEM",
+        "height": 240,
+        "width": 380,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1856,
+        672
+      ],
+      "id": "511477f9-7530-46db-834e-42f2a753cd10",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "* IA DE ATEDIMENTO",
+        "height": 200,
+        "width": 400,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3024,
+        704
+      ],
+      "id": "2fae3005-ba68-4371-b559-580bd0a1a27f",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "* INTELIGENCIA",
+        "height": 200,
+        "width": 200,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3024,
+        928
+      ],
+      "id": "460c8393-81ad-4a3a-a78a-9441e5244e6d",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "* MEMORIA",
+        "height": 200,
+        "width": 180,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3248,
+        928
+      ],
+      "id": "3f5fb1a1-161a-46a9-ba0d-53fe74a80ec8",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "content": "* FERRAMENTAS",
+        "height": 300,
+        "width": 200,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3024,
+        1152
+      ],
+      "id": "39565357-ede3-4af2-8eb4-8d5d72484015",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "content": "* REGRA 1 - GRUPO",
+        "height": 540,
+        "width": 180,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1456,
+        672
+      ],
+      "id": "8d3682e0-c18b-4e1c-8f4c-fdd59b617a4a",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "content": "* REGRA 2 - ENVIO\nUSUARIO / ATENDENTE",
+        "height": 260,
+        "width": 180,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1264,
+        640
+      ],
+      "id": "5ac85791-4721-4201-8648-b1b29cef003c",
+      "name": "Sticky Note12"
+    },
+    {
+      "parameters": {
+        "content": "* REGRA 3 - VERIFICA EXISTENCIA",
+        "height": 240,
+        "width": 380,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1056,
+        672
+      ],
+      "id": "19c3b1de-be66-4b6b-bb46-75748fbfaef4",
+      "name": "Sticky Note13"
+    },
+    {
+      "parameters": {
+        "content": "TRAVAR IA? ",
+        "height": 140,
+        "width": 300,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -656,
+        640
+      ],
+      "id": "343f713c-c554-405b-8b5a-3e9f9c78df53",
+      "name": "Sticky Note14"
+    },
+    {
+      "parameters": {
+        "content": "NÃO EXISTE",
+        "height": 180,
+        "width": 300,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -656,
+        800
+      ],
+      "id": "bd727af3-4de3-4ab2-9a68-b0285d8a806e",
+      "name": "Sticky Note15"
+    },
+    {
+      "parameters": {
+        "content": "\nIA RESPONDE",
+        "height": 80,
+        "width": 150,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1056,
+        592
+      ],
+      "id": "d3703596-50c8-4221-8706-c68ae3405d7a",
+      "name": "Sticky Note16"
+    },
+    {
+      "parameters": {
+        "content": "INTERFERENCIA HUMANA\n",
+        "height": 240,
+        "width": 600,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        208
+      ],
+      "id": "b4d35fb0-8023-471e-a433-3a2e044d3209",
+      "name": "Sticky Note17"
+    },
+    {
+      "parameters": {
+        "content": "CRIA CADASTRO",
+        "height": 80,
+        "width": 150,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        944
+      ],
+      "id": "7170d9c5-6e62-4402-b677-05fa404a563b",
+      "name": "Sticky Note18"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "912e8a38-a624-444a-982a-dbcc6f02c868",
+              "name": "tipo mensagem",
+              "value": "={{ $('formato de entrada').item.json.tipoMensagem }}",
+              "type": "string"
+            },
+            {
+              "id": "6b4423f5-b1bc-45e6-9ef7-75c88f71c8a7",
+              "name": "grupo",
+              "value": "={{ $('Webhook').item.json.body.isGroup }}",
+              "type": "string"
+            },
+            {
+              "id": "ed9a3360-a515-4fe8-9c66-66519dd72147",
+              "name": "sender",
+              "value": "={{ $('Webhook').item.json.body.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "eae70dc4-1a29-4d7d-90ef-5079f0a5fb60",
+              "name": "id",
+              "value": "={{ $('Webhook').item.json.body.messageId }}",
+              "type": "string"
+            },
+            {
+              "id": "766558de-790b-461a-97fa-d206723afb0f",
+              "name": "data",
+              "value": "={{ new Date($('Webhook').item.json.body.momment).toLocaleString(\"pt-BR\", { timeZone: \"America/Sao_Paulo\", hour12: false }) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -224,
+        752
+      ],
+      "id": "7ad6efaa-dafc-4e8b-be2a-686df7b2fb15",
+      "name": "dados matrix"
+    },
+    {
+      "parameters": {
+        "content": "SE EXISTE SEGUE O FLUXO",
+        "height": 80,
+        "width": 150,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        608
+      ],
+      "id": "d890e833-7215-40e2-8936-86e878ff4375",
+      "name": "Sticky Note19"
+    },
+    {
+      "parameters": {
+        "content": "SALVA MEMORIA MENSAGEM ATENDENTE",
+        "height": 240,
+        "width": 440,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        80
+      ],
+      "id": "c9705171-b1f8-4c98-b0d4-b053e89c3179",
+      "name": "Sticky Note20"
+    },
+    {
+      "parameters": {
+        "content": "SALVA MEMORIA MENSAGEM HUMANO",
+        "height": 240,
+        "width": 440,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        352
+      ],
+      "id": "387887ec-a968-4e51-a81f-2638355eccfa",
+      "name": "Sticky Note21"
+    },
+    {
+      "parameters": {
+        "content": "JUNÇÃO DE DADOS",
+        "height": 200,
+        "width": 180,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        704
+      ],
+      "id": "1149724d-14b1-4356-b3b6-4aab70efe3c9",
+      "name": "Sticky Note22"
+    },
+    {
+      "parameters": {
+        "errorMessage": "msg_grupo"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        -1424,
+        880
+      ],
+      "id": "4562da04-56a7-4fda-b016-3acc098604ba",
+      "name": "Stop and Error"
+    },
+    {
+      "parameters": {
+        "content": "TRIAGEM DE DADOS",
+        "height": 80,
+        "width": 170,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        432,
+        624
+      ],
+      "id": "444a0afd-4a5d-4330-a94c-0325c23c97f6",
+      "name": "Sticky Note59"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a8304cc9-314b-42ef-9212-79d60ea5c2c3",
+              "leftValue": "={{ $('Webhook').item.json.body.phone }}",
+              "rightValue": "553799351244",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        32,
+        752
+      ],
+      "id": "01be6089-4651-4f1f-8f1f-8274a406095b",
+      "name": "If5"
+    },
+    {
+      "parameters": {
+        "content": "ROTA ASSISTENTE PESSOAL",
+        "height": 200,
+        "width": 220,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        704
+      ],
+      "id": "c5a8eb4b-cdb0-4f79-bb91-5b9879ca9fef",
+      "name": "Sticky Note23"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        4480,
+        768
+      ],
+      "id": "e89d83ba-ddc3-4c68-98ae-1add17b2aa71",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9059f7a3-59e4-4d09-b5e9-92b5c23ee8c1",
+              "name": "conteudo.img",
+              "value": "={{ $json.responses[0].textAnnotations[0].description }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1712,
+        160
+      ],
+      "id": "18e850f0-ddca-4906-bce6-59340c9b6a45",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1f1in2K8chhhWlp-azFnoTxnGt_jpaFS4_EZdyujzGCA",
+          "mode": "list",
+          "cachedResultName": "trava ia atendimento dalvonete - closer",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1f1in2K8chhhWlp-azFnoTxnGt_jpaFS4_EZdyujzGCA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1f1in2K8chhhWlp-azFnoTxnGt_jpaFS4_EZdyujzGCA/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "telefone",
+              "lookupValue": "={{ $('Webhook').item.json.body.phone }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -1024,
+        720
+      ],
+      "id": "b0d9ab5d-d940-4f9b-bdd4-e3407b3cd42d",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ziP0M6CbiiTlSF8q",
+          "name": "Google sheets Jaguar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1f1in2K8chhhWlp-azFnoTxnGt_jpaFS4_EZdyujzGCA",
+          "mode": "list",
+          "cachedResultName": "trava ia atendimento dalvonete - closer",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1f1in2K8chhhWlp-azFnoTxnGt_jpaFS4_EZdyujzGCA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Folha1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_4a3gOD9Wxcm4KTOLnrZnWkxQxvPuiymZGqt3FfF6Ng/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nome": "={{ $('Webhook').item.json.body.senderName }}",
+            "telefone": "={{ $('Webhook').item.json.body.phone }}",
+            "travar IA?": "Não",
+            "ultimo envio": "={{ new Date($('Webhook').item.json.body.momment).toLocaleString(\"pt-BR\", { timeZone: \"America/Sao_Paulo\", hour12: false }) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "telefone",
+              "displayName": "telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "travar IA?",
+              "displayName": "travar IA?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ultimo envio",
+              "displayName": "ultimo envio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -560,
+        832
+      ],
+      "id": "b5a51231-b771-442a-82af-fbbc106b4074",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ziP0M6CbiiTlSF8q",
+          "name": "Google sheets Jaguar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1f1in2K8chhhWlp-azFnoTxnGt_jpaFS4_EZdyujzGCA",
+          "mode": "list",
+          "cachedResultName": "trava ia atendimento dalvonete - closer",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1f1in2K8chhhWlp-azFnoTxnGt_jpaFS4_EZdyujzGCA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1f1in2K8chhhWlp-azFnoTxnGt_jpaFS4_EZdyujzGCA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "telefone": "={{ $('Webhook').item.json.body.phone }}",
+            "travar IA?": "sim",
+            "ultimo envio": "={{ new Date($('Webhook').item.json.body.momment).toLocaleString(\"pt-BR\", { timeZone: \"America/Sao_Paulo\", hour12: false }) }}"
+          },
+          "matchingColumns": [
+            "telefone"
+          ],
+          "schema": [
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "telefone",
+              "displayName": "telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "travar IA?",
+              "displayName": "travar IA?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ultimo envio",
+              "displayName": "ultimo envio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -464,
+        272
+      ],
+      "id": "c5d2f823-35c2-42ef-aa36-5628e93e9b7a",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ziP0M6CbiiTlSF8q",
+          "name": "Google sheets Jaguar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "https://n8n-n8n-start.gqb6ms.easypanel.host/mcp/c244d7bf-5b3d-4725-8d7b-ad048bfd4a22/sse"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        3088,
+        1232
+      ],
+      "id": "eb99b643-e859-49d3-8b26-f406790377a6",
+      "name": "MCP Client"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-20250514",
+          "cachedResultName": "Claude 4 Sonnet"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        3072,
+        992
+      ],
+      "id": "54b0cc83-bd19-4122-b788-9ddf4688b873",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "KfW7Q5Gl1H1Qem4W",
+          "name": "Jaguar"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "formato de entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "formato de entrada": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "rotas": {
+      "main": [
+        [
+          {
+            "node": "busca doc - imagem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca doc - audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "mapeia texto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca doc - documento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - audio": {
+      "main": [
+        [
+          {
+            "node": "OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - imagem": {
+      "main": [
+        [
+          {
+            "node": "OpenAI1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - documento": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI": {
+      "main": [
+        [
+          {
+            "node": "mapeia audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mapeia audio": {
+      "main": [
+        [
+          {
+            "node": "CRIA BANCO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mapeia imagem": {
+      "main": [
+        [
+          {
+            "node": "CRIA BANCO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor1": {
+      "main": [
+        [
+          {
+            "node": "Switch13",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch13": {
+      "main": [
+        [
+          {
+            "node": "busca doc - documento1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "OpenAI20",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - documento1": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request13",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request13": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "OpenAI13",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mapeia pdf": {
+      "main": [
+        [
+          {
+            "node": "CRIA BANCO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI13": {
+      "main": [
+        [
+          {
+            "node": "mapeia pdf",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mapeia pdf6": {
+      "main": [
+        [
+          {
+            "node": "CRIA BANCO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI20": {
+      "main": [
+        [
+          {
+            "node": "mapeia pdf6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRIA BANCO": {
+      "main": [
+        [
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mapeia texto": {
+      "main": [
+        [
+          {
+            "node": "CRIA BANCO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PUXA BANCO": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "PUXA BANCO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "concatena1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "PUXA BANCO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "concatena1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "OpenAI12",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request6": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI12": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields19",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields19": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields20",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields20": {
+      "main": [
+        [
+          {
+            "node": "Split Out2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model4": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI14": {
+      "main": [
+        [
+          {
+            "node": "Mapeia imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "busca doc - imagem1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca doc - imagem2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - imagem1": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - imagem2": {
+      "main": [
+        [
+          {
+            "node": "OpenAI2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI2": {
+      "main": [
+        [
+          {
+            "node": "Mapeia imagem1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mapeia imagem1": {
+      "main": [
+        [
+          {
+            "node": "CRIA BANCO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "dados matrix",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "Update Agent Memory1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code3": {
+      "main": [
+        [
+          {
+            "node": "Switch2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch2": {
+      "main": [
+        [
+          {
+            "node": "Update Agent Memory1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Agent Memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory2": {
+      "ai_memory": [
+        [
+          {
+            "node": "Update Agent Memory",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "dados matrix": {
+      "main": [
+        [
+          {
+            "node": "If5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If5": {
+      "main": [
+        [],
+        [
+          {
+            "node": "rotas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Redis3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "OpenAI14",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "dados matrix",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a4b7cf9c-305d-4d6d-8380-0d20f4d8c115",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "98a7f76cbff973591af08e09b5be2fed14b55b37d878782c0638229a94477203"
+  },
+  "id": "F3aDYKg3cpjudDoZ",
+  "tags": []
+}

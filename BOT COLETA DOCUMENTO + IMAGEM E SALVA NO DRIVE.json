@@ -1,0 +1,2607 @@
+{
+  "name": "BOT COLETA DOCUMENTO + IMAGEM E SALVA NO DRIVE",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "grupo",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -288,
+        0
+      ],
+      "id": "9fa77c21-2d28-408f-a75d-a3fcde174824",
+      "name": "Webhook",
+      "webhookId": "79f3bbde-bfaa-4b56-8dd1-c7b126cff164"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body || {}; // pega os dados do webhook\n\nlet tipoMensagem = \"texto\"; // fallback\n\nif (body?.image?.mimeType) {\n  tipoMensagem = \"imagem\";\n} else if (body?.audio?.mimeType) {\n  tipoMensagem = \"áudio\";\n} else if (body?.document?.mimeType) {\n  tipoMensagem = \"documento\";\n}\n\nreturn [\n  {\n    json: {\n      tipoMensagem\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -80,
+        0
+      ],
+      "id": "b6e1f899-16d9-4497-a68c-e085d11f9b5a",
+      "name": "formato de entrada"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "be459450-fe6c-44a8-8a9b-328bcc653588",
+              "leftValue": "={{ $('Webhook').item.json.body.isGroup }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "f33ddaff-d8f3-4abb-ac4c-07b2f3630c5f",
+              "leftValue": "={{ $json['imagem/documento'] }}",
+              "rightValue": "imagem/documento",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        688,
+        0
+      ],
+      "id": "ba7eb157-9926-45e8-86b3-183646af0c92",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        912,
+        368
+      ],
+      "id": "12fa83be-124f-40b8-99e4-a14bfe6c02a6",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Webhook').item.json.body.chatName }}",
+                    "rightValue": "Madeira & Menezes | Jaguar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "5e0f7336-2e88-4c35-8313-5ebcdcbce9c2"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Madeira & Menezes"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ef376186-a1a5-4b78-ba4b-0a69daac3689",
+                    "leftValue": "={{ $('Webhook').item.json.body.chatName }}",
+                    "rightValue": "Taty Alves | Jaguar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Taty Alves"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e1cd329b-0f06-4de9-bcee-39dc8edfc6bd",
+                    "leftValue": "={{ $('Webhook').item.json.body.chatName }}",
+                    "rightValue": "Gabriel Leão | Jaguar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Gabriel Leão"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "04850495-850c-468f-9863-9d425677406e",
+                    "leftValue": "={{ $('Webhook').item.json.body.chatName }}",
+                    "rightValue": "Michele | Jaguar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Michele "
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f6b25b35-1a07-4be8-8de8-05accf3233cd",
+                    "leftValue": "={{ $('Webhook').item.json.body.chatName }}",
+                    "rightValue": "Exting | Jaguar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Exting "
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "5d97d73b-9e1d-4034-a4b4-e00cb8ae7631",
+                    "leftValue": "={{ $('Webhook').item.json.body.chatName }}",
+                    "rightValue": "MaisFer | Jaguar PRO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "MaisFer |"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "04a1e7aa-a83b-459a-bb41-810cc622c1a9",
+                    "leftValue": "={{ $('Webhook').item.json.body.chatName }}",
+                    "rightValue": "Crialezi - Jaguar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Crialezi"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "5942c7ec-2945-420f-9af7-b5c14a801603",
+                    "leftValue": "={{ $('Webhook').item.json.body.chatName }}",
+                    "rightValue": "Rodrigo & Leandro | Jaguar PRO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Rodrigo & Leandro"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "5c13d783-cdd6-4065-911a-1622096902b6",
+                    "leftValue": "={{ $('Webhook').item.json.body.chatName }}",
+                    "rightValue": "IA Dalvonete | Jaguar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "IA Dalvonete"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "accebd11-84a3-4e3c-afe8-6e1d25675899",
+                    "leftValue": "={{ $('Webhook').item.json.body.chatName }}",
+                    "rightValue": "Jaguar teste automação",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        912,
+        -96
+      ],
+      "id": "7f37cf30-6afa-4da3-b20f-83be60973ea0",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "14Qo0GH-liOE0sSp4QK7WkgQeQ0EY4895",
+          "mode": "list",
+          "cachedResultName": "Rafael teste",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/14Qo0GH-liOE0sSp4QK7WkgQeQ0EY4895"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2144,
+        1728
+      ],
+      "id": "4ef2f16a-5d43-4e4f-8b2d-328e9d7bd8c6",
+      "name": "Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "4BpOPkpeNblc1So1",
+          "name": "google drive jaguar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.document.documentUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        1648
+      ],
+      "id": "d57f5ac3-e087-4b61-bee2-331f74729e0b",
+      "name": "busca doc - documento",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.tipoMensagem }}",
+                    "rightValue": "documento",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "415a6f04-0f92-4f43-b6a2-5175ce6feec1"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "520fd2c5-ffa6-40aa-873d-ec242d5e85c8",
+                    "leftValue": "={{ $json.tipoMensagem }}",
+                    "rightValue": "imagem",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "400ecfb4-ee3a-439c-85a0-109800cd6329",
+                    "leftValue": "={{ $json.tipoMensagem }}",
+                    "rightValue": "texto",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6b938128-bdcf-4a8a-8c95-e5c5869d6d28",
+                    "leftValue": "={{ $json.tipoMensagem }}",
+                    "rightValue": "audio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        320,
+        0
+      ],
+      "id": "1cb0afd4-cf1f-4121-aa20-4981e08c6cd9",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4613d3d5-d6d3-426c-a8bc-987c0eab488b",
+              "name": "imagem/documento",
+              "value": "imagem/documento",
+              "type": "string"
+            },
+            {
+              "id": "68be74e0-6fbf-4c5b-87d0-e8974f5d9426",
+              "name": "url doc",
+              "value": "={{ $('Webhook').item.json.body.document.documentUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "14b694e2-55ae-4c24-9eb8-66363beda6b0",
+              "name": "url imag",
+              "value": "={{ $('Webhook').item.json.body.image.imageUrl }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        528,
+        0
+      ],
+      "id": "e27efe0c-51eb-4c3f-b408-7e8818d08f5b",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['url doc'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "6321e21c-7c2d-476e-8f3b-16a823b46353"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "doc"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8c5a3f95-a916-4b2e-99af-5dc5f156704a",
+                    "leftValue": "={{ $json['url imag'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "imag"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1584,
+        1728
+      ],
+      "id": "eefe8c91-3f59-4bd4-bc5b-5572ca0247b0",
+      "name": "Switch2"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.image.imageUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        1808
+      ],
+      "id": "69a35e61-129c-4888-8d51-4d784ca362c3",
+      "name": "busca doc - imagem"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.document.documentUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        1264
+      ],
+      "id": "ea25b73f-72f7-4d80-9396-37daf59e228a",
+      "name": "busca doc - documento1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['url doc'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "6321e21c-7c2d-476e-8f3b-16a823b46353"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "doc"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8c5a3f95-a916-4b2e-99af-5dc5f156704a",
+                    "leftValue": "={{ $json['url imag'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "imag"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1584,
+        1344
+      ],
+      "id": "874f7615-7831-4959-95ae-88400c64155c",
+      "name": "Switch3"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.image.imageUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        1424
+      ],
+      "id": "e1c45701-1619-4798-b37b-d972bc5215a3",
+      "name": "busca doc - imagem1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.document.documentUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        944
+      ],
+      "id": "72374a60-7d22-44ea-9cfe-8f0025f1077c",
+      "name": "busca doc - documento2",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['url doc'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "6321e21c-7c2d-476e-8f3b-16a823b46353"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "doc"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8c5a3f95-a916-4b2e-99af-5dc5f156704a",
+                    "leftValue": "={{ $json['url imag'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "imag"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1584,
+        1024
+      ],
+      "id": "a99804e3-ac07-4d0b-a0ca-1cb6c8cb1947",
+      "name": "Switch4"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.image.imageUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        1104
+      ],
+      "id": "725fd528-e671-474e-b978-0ac52fd8f997",
+      "name": "busca doc - imagem2"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.document.documentUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        624
+      ],
+      "id": "8ba1193c-1359-4d97-8881-1412f1a0c843",
+      "name": "busca doc - documento3",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['url doc'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "6321e21c-7c2d-476e-8f3b-16a823b46353"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "doc"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8c5a3f95-a916-4b2e-99af-5dc5f156704a",
+                    "leftValue": "={{ $json['url imag'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "imag"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1584,
+        704
+      ],
+      "id": "438c9415-46d1-4569-9f2f-7bb10dc8f998",
+      "name": "Switch5"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.image.imageUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        784
+      ],
+      "id": "cd8efd84-0117-4ebe-b48d-d88c23dd3f7a",
+      "name": "busca doc - imagem3"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.document.documentUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        304
+      ],
+      "id": "e43aa1b4-14cc-4a59-b3c3-9c35593bd882",
+      "name": "busca doc - documento4",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['url doc'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "6321e21c-7c2d-476e-8f3b-16a823b46353"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "doc"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8c5a3f95-a916-4b2e-99af-5dc5f156704a",
+                    "leftValue": "={{ $json['url imag'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "imag"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1584,
+        384
+      ],
+      "id": "7687feb4-6dd2-4d5e-8e6b-65622f26af6a",
+      "name": "Switch6"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.image.imageUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        464
+      ],
+      "id": "25aa3459-87c0-4aa0-9332-fdfd7e9e8a2b",
+      "name": "busca doc - imagem4"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.document.documentUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        -16
+      ],
+      "id": "b22f5b30-cbd7-4af2-a681-93f2a478423a",
+      "name": "busca doc - documento5",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['url doc'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "6321e21c-7c2d-476e-8f3b-16a823b46353"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "doc"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8c5a3f95-a916-4b2e-99af-5dc5f156704a",
+                    "leftValue": "={{ $json['url imag'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "imag"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1584,
+        64
+      ],
+      "id": "7f6f85fe-f791-4702-87f0-7ba61034b425",
+      "name": "Switch7"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.image.imageUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        144
+      ],
+      "id": "d6b9d0c1-81a7-4832-8836-799fc4dcf24f",
+      "name": "busca doc - imagem5"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.document.documentUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        -320
+      ],
+      "id": "bd3aadda-6fc5-45d8-ae35-75d7141d3a50",
+      "name": "busca doc - documento6",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['url doc'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "6321e21c-7c2d-476e-8f3b-16a823b46353"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "doc"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8c5a3f95-a916-4b2e-99af-5dc5f156704a",
+                    "leftValue": "={{ $json['url imag'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "imag"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1584,
+        -240
+      ],
+      "id": "df1daf7a-856a-4e4f-b01a-62c57a0cc20c",
+      "name": "Switch8"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.image.imageUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        -160
+      ],
+      "id": "3c4b7991-3215-41f7-a8f8-268767ab1885",
+      "name": "busca doc - imagem6"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.document.documentUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        -640
+      ],
+      "id": "33a23500-54ea-46fc-bbc6-9aa86b9e2fe6",
+      "name": "busca doc - documento8",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['url doc'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "6321e21c-7c2d-476e-8f3b-16a823b46353"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "doc"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8c5a3f95-a916-4b2e-99af-5dc5f156704a",
+                    "leftValue": "={{ $json['url imag'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "imag"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1584,
+        -544
+      ],
+      "id": "9039a72f-b49b-4d2f-b08c-ac1bb441da6e",
+      "name": "Switch10"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.image.imageUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        -464
+      ],
+      "id": "c829cbc4-94df-4c6f-b772-917cc8959f2d",
+      "name": "busca doc - imagem8"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.document.documentUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        -944
+      ],
+      "id": "3bd7ca1f-c83f-4483-b1b3-de6d139ab410",
+      "name": "busca doc - documento9",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['url doc'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "6321e21c-7c2d-476e-8f3b-16a823b46353"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "doc"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8c5a3f95-a916-4b2e-99af-5dc5f156704a",
+                    "leftValue": "={{ $json['url imag'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "imag"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1584,
+        -864
+      ],
+      "id": "550f69d3-c0fa-4ed2-bb62-7244e923775e",
+      "name": "Switch11"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.image.imageUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        -784
+      ],
+      "id": "ea3fc38c-e4ae-4e54-ab4d-71373e943789",
+      "name": "busca doc - imagem9"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.document.documentUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        -1264
+      ],
+      "id": "4676541f-ffcd-4ae7-a79e-a7c965fb857a",
+      "name": "busca doc - documento10",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['url doc'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "6321e21c-7c2d-476e-8f3b-16a823b46353"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "doc"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8c5a3f95-a916-4b2e-99af-5dc5f156704a",
+                    "leftValue": "={{ $json['url imag'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "imag"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1584,
+        -1184
+      ],
+      "id": "252a6db3-0109-48b4-b284-297ad02d5ddb",
+      "name": "Switch12"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.image.imageUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        -1104
+      ],
+      "id": "9170accd-09e2-448b-adf7-6c158b572cf6",
+      "name": "busca doc - imagem10"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f9137df9-5e76-4f71-a540-c6e1c145307d",
+              "leftValue": "={{ $('Webhook').item.json.body.participantPhone }}",
+              "rightValue": "553799351255",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "d7ae7bcf-6cf4-40f0-b773-3ca5b4b6d96b",
+              "leftValue": "={{ $('Webhook').item.json.body.participantPhone }}",
+              "rightValue": "553798275200",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        128,
+        0
+      ],
+      "id": "f6d4128f-090e-4d8b-a98a-1799f0e57106",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "name": "=",
+        "driveId": {
+          "__rl": true,
+          "value": "0AGWjanOHXjjQUk9PVA",
+          "mode": "list",
+          "cachedResultName": "Drive Juguar Partners",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/0AGWjanOHXjjQUk9PVA"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1xCqTV67MiI-W4Hvh6fz3tgzjffTOVh4m",
+          "mode": "list",
+          "cachedResultName": "Madeira e Menezes",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1xCqTV67MiI-W4Hvh6fz3tgzjffTOVh4m"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2144,
+        -1184
+      ],
+      "id": "5396c8bd-5595-436f-9164-82ec9e052976",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "4BpOPkpeNblc1So1",
+          "name": "google drive jaguar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "=",
+        "driveId": {
+          "__rl": true,
+          "value": "0AGWjanOHXjjQUk9PVA",
+          "mode": "list",
+          "cachedResultName": "Drive Juguar Partners",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/0AGWjanOHXjjQUk9PVA"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1evpocLfJVpCvHupuVEzDYv74VYCwGQYg",
+          "mode": "list",
+          "cachedResultName": "Taty",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1evpocLfJVpCvHupuVEzDYv74VYCwGQYg"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2144,
+        -864
+      ],
+      "id": "934f8f0d-309b-439c-ad65-93f4ab232a5d",
+      "name": "Upload file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "4BpOPkpeNblc1So1",
+          "name": "google drive jaguar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "=",
+        "driveId": {
+          "__rl": true,
+          "value": "0AGWjanOHXjjQUk9PVA",
+          "mode": "list",
+          "cachedResultName": "Drive Juguar Partners",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/0AGWjanOHXjjQUk9PVA"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "124tcqx8i_yXsWHo_uJDmiql1Hn0fw8LI",
+          "mode": "list",
+          "cachedResultName": "Gabriel Leão",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/124tcqx8i_yXsWHo_uJDmiql1Hn0fw8LI"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2144,
+        -544
+      ],
+      "id": "b3ddee17-dd91-49cc-b391-b3f2d85af47a",
+      "name": "Upload file2",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "4BpOPkpeNblc1So1",
+          "name": "google drive jaguar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "value": "0AGWjanOHXjjQUk9PVA",
+          "mode": "list",
+          "cachedResultName": "Drive Juguar Partners",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/0AGWjanOHXjjQUk9PVA"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "15tIau17j8ni4bJulym7bUXvqRncC4WTy",
+          "mode": "list",
+          "cachedResultName": "Michele ",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/15tIau17j8ni4bJulym7bUXvqRncC4WTy"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2144,
+        -240
+      ],
+      "id": "e8df4f51-a885-431e-bb57-3a5f7380ebaa",
+      "name": "Upload file3",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "4BpOPkpeNblc1So1",
+          "name": "google drive jaguar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "=",
+        "driveId": {
+          "__rl": true,
+          "value": "0AGWjanOHXjjQUk9PVA",
+          "mode": "list",
+          "cachedResultName": "Drive Juguar Partners",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/0AGWjanOHXjjQUk9PVA"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1ysK9PskzgKlga_sXgS4vDxo9JdVGwtxs",
+          "mode": "list",
+          "cachedResultName": "Exting",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1ysK9PskzgKlga_sXgS4vDxo9JdVGwtxs"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2144,
+        64
+      ],
+      "id": "56cd3b89-9f21-48c3-81c9-a8cd027ea5a2",
+      "name": "Upload file4",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "4BpOPkpeNblc1So1",
+          "name": "google drive jaguar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "=",
+        "driveId": {
+          "__rl": true,
+          "value": "0AGWjanOHXjjQUk9PVA",
+          "mode": "list",
+          "cachedResultName": "Drive Juguar Partners",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/0AGWjanOHXjjQUk9PVA"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1ipVmP7fUWrmdsH3YdpQow0pll0FhnG-x",
+          "mode": "list",
+          "cachedResultName": "Mais Fer",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1ipVmP7fUWrmdsH3YdpQow0pll0FhnG-x"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2144,
+        384
+      ],
+      "id": "56882bd6-424b-4a1c-beb7-2a62cc972bb8",
+      "name": "Upload file5",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "4BpOPkpeNblc1So1",
+          "name": "google drive jaguar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "=",
+        "driveId": {
+          "__rl": true,
+          "value": "0AGWjanOHXjjQUk9PVA",
+          "mode": "list",
+          "cachedResultName": "Drive Juguar Partners",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/0AGWjanOHXjjQUk9PVA"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1Fp9Q6Ke4vQjbREAf1DDvqoJotzm1QUT3",
+          "mode": "list",
+          "cachedResultName": "Crialezi",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1Fp9Q6Ke4vQjbREAf1DDvqoJotzm1QUT3"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2144,
+        704
+      ],
+      "id": "9e621957-2a4e-4c48-8919-5399b4bca585",
+      "name": "Upload file6",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "4BpOPkpeNblc1So1",
+          "name": "google drive jaguar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "=",
+        "driveId": {
+          "__rl": true,
+          "value": "0AGWjanOHXjjQUk9PVA",
+          "mode": "list",
+          "cachedResultName": "Drive Juguar Partners",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/0AGWjanOHXjjQUk9PVA"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "18CNu0CEOVwjHIjLsjFTvVxsnLPxko8KW",
+          "mode": "list",
+          "cachedResultName": "Rodrigo e Leandro",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/18CNu0CEOVwjHIjLsjFTvVxsnLPxko8KW"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2144,
+        1024
+      ],
+      "id": "b3e40d2d-f4c6-4745-ad6a-9da7e1d8e4d9",
+      "name": "Upload file7",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "4BpOPkpeNblc1So1",
+          "name": "google drive jaguar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "=",
+        "driveId": {
+          "__rl": true,
+          "value": "0AGWjanOHXjjQUk9PVA",
+          "mode": "list",
+          "cachedResultName": "Drive Juguar Partners",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/0AGWjanOHXjjQUk9PVA"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1RRS29P5nJHG8rQSS_bblA06stccb9WmX",
+          "mode": "list",
+          "cachedResultName": "Dalvonete",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1RRS29P5nJHG8rQSS_bblA06stccb9WmX"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2144,
+        1344
+      ],
+      "id": "8004eb4d-6b94-4093-897d-cd3d9ec19fb1",
+      "name": "Upload file8",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "4BpOPkpeNblc1So1",
+          "name": "google drive jaguar"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n-n8n-start.gqb6ms.easypanel.host",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/111.0.0.0 Safari/537.36",
+            "content-length": "1131",
+            "content-type": "application/json",
+            "origin": "https://api.z-api.io",
+            "server": "Z-API",
+            "x-forwarded-for": "167.234.244.122",
+            "x-forwarded-host": "n8n-n8n-start.gqb6ms.easypanel.host",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "66262b1ab44b",
+            "x-real-ip": "167.234.244.122",
+            "z-api-token": "BC5D907513B81DF1DC0CC009",
+            "accept-encoding": "gzip"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "isStatusReply": false,
+            "chatLid": null,
+            "connectedPhone": "553799653289",
+            "waitingMessage": false,
+            "isEdit": false,
+            "isGroup": true,
+            "isNewsletter": false,
+            "instanceId": "3DF4AD726A03E0DF82304AF752FBD4C9",
+            "messageId": "3EB0EE9D1A276EB9131C93",
+            "phone": "120363418096393454-group",
+            "fromMe": false,
+            "momment": 1750949661000,
+            "status": "RECEIVED",
+            "chatName": "Jaguar teste automação",
+            "senderPhoto": "https://pps.whatsapp.net/v/t61.24694-24/491876060_1754221625495296_5567776083735513186_n.jpg?ccb=11-4&oh=01_Q5Aa1wHXuohPxvl1nkTqHjHE0lAkkPj11wUWUVvdw28HVKi7Gw&oe=686A7FB9&_nc_sid=5e03e0&_nc_cat=108",
+            "senderName": "Henrique Lacerda",
+            "photo": null,
+            "broadcast": false,
+            "participantPhone": "553798275200",
+            "participantLid": null,
+            "forwarded": false,
+            "type": "ReceivedCallback",
+            "fromApi": false,
+            "document": {
+              "caption": null,
+              "documentUrl": "https://f004.backblazeb2.com/file/temp-file-download/instances/3DF4AD726A03E0DF82304AF752FBD4C9/3EB0EE9D1A276EB9131C93/eS6ErHA2NIjrJO0_mhgRvw==.pdf",
+              "mimeType": "application/pdf",
+              "title": "Cedro Seguros – Visão Geral e Análise de Mercado.pdf",
+              "pageCount": 12,
+              "fileName": "Cedro Seguros – Visão Geral e Análise de Mercado.pdf"
+            }
+          },
+          "webhookUrl": "https://n8n-n8n-start.gqb6ms.easypanel.host/webhook-test/grupo",
+          "executionMode": "test"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "formato de entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "formato de entrada": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Switch12",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch11",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch10",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch8",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch7",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - documento": {
+      "main": [
+        [
+          {
+            "node": "Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch2": {
+      "main": [
+        [
+          {
+            "node": "busca doc - documento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca doc - imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - imagem": {
+      "main": [
+        [
+          {
+            "node": "Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - documento1": {
+      "main": [
+        [
+          {
+            "node": "Upload file8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch3": {
+      "main": [
+        [
+          {
+            "node": "busca doc - documento1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca doc - imagem1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - imagem1": {
+      "main": [
+        [
+          {
+            "node": "Upload file8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - documento2": {
+      "main": [
+        [
+          {
+            "node": "Upload file7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch4": {
+      "main": [
+        [
+          {
+            "node": "busca doc - documento2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca doc - imagem2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - imagem2": {
+      "main": [
+        [
+          {
+            "node": "Upload file7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - documento3": {
+      "main": [
+        [
+          {
+            "node": "Upload file6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch5": {
+      "main": [
+        [
+          {
+            "node": "busca doc - documento3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca doc - imagem3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - imagem3": {
+      "main": [
+        [
+          {
+            "node": "Upload file6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - documento4": {
+      "main": [
+        [
+          {
+            "node": "Upload file5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch6": {
+      "main": [
+        [
+          {
+            "node": "busca doc - documento4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca doc - imagem4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - imagem4": {
+      "main": [
+        [
+          {
+            "node": "Upload file5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - documento5": {
+      "main": [
+        [
+          {
+            "node": "Upload file4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch7": {
+      "main": [
+        [
+          {
+            "node": "busca doc - documento5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca doc - imagem5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - imagem5": {
+      "main": [
+        [
+          {
+            "node": "Upload file4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - documento6": {
+      "main": [
+        [
+          {
+            "node": "Upload file3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch8": {
+      "main": [
+        [
+          {
+            "node": "busca doc - documento6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca doc - imagem6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - imagem6": {
+      "main": [
+        [
+          {
+            "node": "Upload file3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - documento8": {
+      "main": [
+        [
+          {
+            "node": "Upload file2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch10": {
+      "main": [
+        [
+          {
+            "node": "busca doc - documento8",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca doc - imagem8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - imagem8": {
+      "main": [
+        [
+          {
+            "node": "Upload file2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - documento9": {
+      "main": [
+        [
+          {
+            "node": "Upload file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch11": {
+      "main": [
+        [
+          {
+            "node": "busca doc - documento9",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca doc - imagem9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - imagem9": {
+      "main": [
+        [
+          {
+            "node": "Upload file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - documento10": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch12": {
+      "main": [
+        [
+          {
+            "node": "busca doc - documento10",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "busca doc - imagem10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca doc - imagem10": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a081b7ef-3550-4d40-851f-6b77f16e6034",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "98a7f76cbff973591af08e09b5be2fed14b55b37d878782c0638229a94477203"
+  },
+  "id": "7FtZy7o2yGD08Ibx",
+  "tags": []
+}

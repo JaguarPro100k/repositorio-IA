@@ -1,0 +1,316 @@
+{
+  "name": "CLOSER PT1",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "19E978dorHohfA5GHdN8LiekhtUxsrLdq7U5RZTllNAI",
+          "mode": "list",
+          "cachedResultName": "Planilha closer Dalvonete",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19E978dorHohfA5GHdN8LiekhtUxsrLdq7U5RZTllNAI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19E978dorHohfA5GHdN8LiekhtUxsrLdq7U5RZTllNAI/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4fcfb6d5-87b3-4b38-aab4-554c6f0edbcf",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "Fa3Y7uu96BoHomrh",
+          "name": "Google Sheets Jaguar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "91e96ac1-2f6a-4326-9fb2-76162bbd2eb5",
+              "name": "NOME",
+              "value": "={{ $json.NOME }}",
+              "type": "string"
+            },
+            {
+              "id": "ea29c371-4b46-4ff2-bd56-c2e31bdc9db1",
+              "name": "TELEFONE",
+              "value": "={{ $json.TELEFONE }}",
+              "type": "string"
+            },
+            {
+              "id": "d0ece8c9-2b0e-4378-aba6-c775d4a79e90",
+              "name": "INTERESSE",
+              "value": "={{ $json.INTERESSE }}",
+              "type": "string"
+            },
+            {
+              "id": "a8341384-ab1b-4a88-ad28-ba864f6b7ba9",
+              "name": "checkin",
+              "value": "={{ $json.checkin }}",
+              "type": "string"
+            },
+            {
+              "id": "d668664d-a55c-4d2c-8dc9-d4d76174e8b1",
+              "name": "Quantas diarias?",
+              "value": "={{ $json['Quantas diarias?'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "ced27f95-2fcf-4f6b-8b2b-994a6dddc3bb",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        432,
+        0
+      ],
+      "id": "8df2c29a-77c0-4f7b-9ba5-1e21b0310af7",
+      "name": "Loop Over Items2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5f8c30fb-1873-4482-9fba-6411812a2309",
+              "name": "conteudo",
+              "value": "=meu nome é {{ $json.NOME }}\ntenho imteresse {{ $json.INTERESSE }}\nvou fazer checkin dia {{ $json.checkin }}\nvou ficar {{ $json['Quantas diarias?'] }} diarias ",
+              "type": "string"
+            },
+            {
+              "id": "bea72af3-4567-4661-8a86-ddaa4033b5ea",
+              "name": "telefone",
+              "value": "={{ $json.TELEFONE }}",
+              "type": "string"
+            },
+            {
+              "id": "185d07b2-d8e6-4420-85ab-bac352ba6c5e",
+              "name": "Nome",
+              "value": "={{ $json.NOME }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "c8bb3b61-946a-4df5-9b91-ed3d6e3f5feb",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.z-api.io/instances/3E2854EFE50BF09E7D8E2A9B2850D0B6/token/31E9D78B541CC7DC01FAFC93/send-text",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Client-Token",
+              "value": "Ff58b07f9b95e4c36817db6433a98995fS"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "phone",
+              "value": "=37999351255"
+            },
+            {
+              "name": "message",
+              "value": "=Oii {{ $json.Nome }} aqui é a Mirella do espaço do lago tudo bem? Em instantes eu já te envio o link de pagamento do chalé, ok? Preciso primeiro do seu Email e CPF. Poderia me enviar? "
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        912,
+        0
+      ],
+      "id": "963082cb-c298-4798-a458-027cb7c9462d",
+      "name": "HTTP Request6"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Oii {{ $('Edit Fields1').item.json.Nome }} aqui é a Mirella do espaço do lago tudo bem? Em instantes eu já te envio o link de pagamento do chalé, ok? Preciso primeiro do seu CPF e email. Poderia me enviar? ",
+              "hideFromUI": true
+            }
+          ]
+        }
+      },
+      "id": "48ce57e1-963b-4ad8-92fc-0b63b36c94bc",
+      "name": "Update Agent Memory1",
+      "type": "@n8n/n8n-nodes-langchain.memoryManager",
+      "position": [
+        1120,
+        0
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Edit Fields1').item.json.telefone }}",
+        "tableName": "dalvonete_chat"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        1024,
+        208
+      ],
+      "id": "a2ef743f-2ecd-49fc-8594-ef450986d1d8",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "bk2ff8SPEAtm5l6o",
+          "name": "Postgres JAGUAR"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items2": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Update Agent Memory1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request6": {
+      "main": [
+        [
+          {
+            "node": "Update Agent Memory1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Agent Memory1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b5068ba3-a681-4942-8f07-ba7adf21a375",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "98a7f76cbff973591af08e09b5be2fed14b55b37d878782c0638229a94477203"
+  },
+  "id": "12UGpNIQV6gjEjbU",
+  "tags": []
+}
